@@ -158,3 +158,24 @@ Now:
   raster bounds, wrapper/font-run pools, and platform rasterizer caches.
 - `Scene::clear()` and `Frame::clear()` release backing buffers exceeding 4096
   elements so peak capacity from dense routes is returned to the allocator.
+
+### Expose tab stop geometry and reveal focused controls (`src/tab_stop.rs`, `src/elements/div.rs`)
+
+The desktop controller router uses painted bounds to move between rows of
+controls. The existing tab stop paint history carries the bounds and a relative
+span for each enclosing scroll viewport, including cached paint replay.
+`Window::tab_stop_bounds` borrows the mounted stops without moving focus.
+`Window::reveal_focused_tab_stop` adjusts only the enclosing scroll offsets
+when explicitly requested. Neither method changes keyboard tab order.
+
+The focus index supplies the current bounds without a linear search.
+The desktop router limits navigation to the active toolkit focus trap
+for dialogs and sheets. It compares the focused control before and after
+key dispatch to avoid a second move. A change in focus generation invalidates
+the modal column saved for the previous control. Row and column resize grips
+remain keyboard Tab stops but have no directional bounds. A full-height
+splitter would otherwise intercept Left when leaving the Library drawer.
+
+After a controller move, the window briefly emphasizes an existing visible
+focus ring during paint. Rapid repeats and reduced motion skip this animation.
+No timer or per-control animation state is installed.
