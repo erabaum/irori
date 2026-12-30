@@ -158,3 +158,25 @@ Now:
   raster bounds, wrapper/font-run pools, and platform rasterizer caches.
 - `Scene::clear()` and `Frame::clear()` release backing buffers exceeding 4096
   elements so peak capacity from dense routes is returned to the allocator.
+
+### Respect child offsets, CSD insets, and submenu left-flipping in `Anchored` (`src/elements/anchored.rs`, `src/window.rs`)
+
+Upstream `Anchored::prepaint` evaluated window collisions from `bounds.origin`
+and `children_bounds.size` without adding the child's relative layout offset
+(`children_bounds.origin - bounds.origin`), and tested `desired.right() > limits.right()`
+against the raw viewport instead of `viewport - edges`. That let `gpui-component`
+context menus invade the `20 px` Linux CSD shadow margin and prevented right-offset
+`PopupMenu` submenus from flipping or clamping when opened near the right edge of
+the window.
+
+Now:
+
+- `Anchored::prepaint` derives per-side `frame_insets` from
+  `window.window_decorations()` and `window.client_inset` (skipping tiled sides),
+  includes `child_offset = children_bounds.origin - bounds.origin`, and clamps
+  against `[min_x, max_x]` and `[min_y, max_y]`.
+- Relative right-opening submenus (`anchor_position.is_none()`, `TopLeft`/`BottomLeft`,
+  `child_offset.x > 0`) flip to the symmetric left side of their parent menu when
+  they overflow the right edge.
+- `Window` and `DeferredDraw` carry a 1-byte `anchored_flipped_x` flag so nested
+  submenus inside a left-flipped submenu keep cascading left while space remains.
