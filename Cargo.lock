@@ -5395,6 +5395,7 @@ dependencies = [
 name = "irori-gamepad"
 version = "1.7.1"
 dependencies = [
+ "base64 0.22.1",
  "futures",
  "gilrs",
  "irori-core-io",
