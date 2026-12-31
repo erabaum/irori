@@ -5910,6 +5910,7 @@ dependencies = [
  "parking_lot",
  "serde",
  "serde_json",
+ "serde_yaml_ng",
  "sysinfo 0.40.5",
  "tempfile",
  "tokio",
